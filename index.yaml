@@ -159,6 +159,27 @@ entries:
     version: 0.0.1
   ingress-nginx:
   - apiVersion: v2
+    appVersion: v1.15.1-nes-1.15.13
+    created: "2026-12-04T06:45:02.001180277Z"
+    description: Never Ending Support ingress-nginx controller for Kubernetes using
+      NGINX as a reverse proxy and load balancer
+    digest: 479312dac9a22a1557529101f16f6dea644fc2de992c2fde45c74a55fd32f609
+    home: https://github.com/neverendingsupport/ingress-nginx-nes
+    icon: https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Nginx_logo.svg/500px-Nginx_logo.svg.png
+    keywords:
+    - ingress
+    - nginx
+    kubeVersion: '>=1.21.0-0'
+    maintainers:
+    - name: neverendingsupport
+    name: ingress-nginx
+    sources:
+    - https://github.com/neverendingsupport/ingress-nginx-nes
+    - https://github.com/kubernetes/ingress-nginx
+    urls:
+    - https://github.com/neverendingsupport/helm-charts/releases/download/ingress-nginx-0.0.20/ingress-nginx-0.0.20.tgz
+    version: 0.0.20
+  - apiVersion: v2
     appVersion: v1.15.1-nes-1.15.12
     created: "2026-11-20T07:11:42.76573132Z"
     description: Never Ending Support ingress-nginx controller for Kubernetes using
@@ -1118,4 +1139,4 @@ entries:
     urls:
     - https://github.com/neverendingsupport/helm-charts/releases/download/universal-chart-1.0.0/universal-chart-1.0.0.tgz
     version: 1.0.0
-generated: "2026-11-20T07:11:42.765876869Z"
+generated: "2026-12-04T06:45:02.001463015Z"
