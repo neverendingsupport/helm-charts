@@ -4,3 +4,16 @@ image:
 s3:
   enabled: true
   s3bucketName: "test-bucket-example"
+  bucketAnnotations:
+    services.k8s.aws/adoption-policy: adopt-or-create
+  bucketLabels:
+    app.kubernetes.io/name: preview-docs
+  publicAccessBlock:
+    blockPublicACLs: true
+    blockPublicPolicy: true
+    ignorePublicACLs: true
+    restrictPublicBuckets: true
+  tagging:
+    tagSet:
+      - key: source-pr
+        value: "42"

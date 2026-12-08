@@ -1076,6 +1076,24 @@
       "additionalProperties": false,
       "description": "#######################################\nS3 bucket configuration (mirrors managed-s3)",
       "properties": {
+        "bucketAnnotations": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Annotations on the ACK Bucket, including adoption, deletion and Argo CD sync-wave settings.",
+          "required": [],
+          "title": "bucketAnnotations",
+          "type": "object"
+        },
+        "bucketLabels": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Labels on the ACK Bucket. Supplied labels take precedence over chart labels.",
+          "required": [],
+          "title": "bucketLabels",
+          "type": "object"
+        },
         "cors": {
           "additionalProperties": true,
           "default": {},
@@ -1122,10 +1140,37 @@
         "policy": {
           "additionalProperties": true,
           "default": {},
-          "description": "Bucket policy as a YAML object (will be converted to JSON string).\nLeave empty for no bucket policy. Use AWS IAM policy format with capitalized keys.\nExample:\n  policy:\n    Version: \"2012-10-17\"\n    Statement:\n      - Sid: PublicReadGetObject\n        Effect: Allow\n        Principal: \"*\"\n        Action:\n          - \"s3:GetObject\"\n        Resource:\n          - \"arn:aws:s3:::my-bucket-name/*\"",
+          "description": "Additional IAM bucket policy. Custom statements are preserved when HTTPS is required.",
           "required": [],
           "title": "policy",
           "type": "object"
+        },
+        "publicAccessBlock": {
+          "additionalProperties": false,
+          "description": "ACK public access block settings for this bucket.",
+          "properties": {
+            "blockPublicACLs": {
+              "type": "boolean"
+            },
+            "blockPublicPolicy": {
+              "type": "boolean"
+            },
+            "ignorePublicACLs": {
+              "type": "boolean"
+            },
+            "restrictPublicBuckets": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "title": "publicAccessBlock",
+          "type": "object"
+        },
+        "requireHTTPS": {
+          "default": true,
+          "description": "Deny unencrypted requests to the bucket and its objects. Disable only for a reviewed HTTP exception.",
+          "title": "requireHTTPS",
+          "type": "boolean"
         },
         "s3bucketName": {
           "anyOf": [
@@ -1144,6 +1189,33 @@
           "description": "S3 bucket name (required). Must be globally unique and follow S3 naming rules.",
           "required": [],
           "title": "s3bucketName"
+        },
+        "tagging": {
+          "additionalProperties": false,
+          "description": "AWS bucket tags in ACK tagSet format.",
+          "properties": {
+            "tagSet": {
+              "items": {
+                "properties": {
+                  "key": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "key",
+                  "value"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            }
+          },
+          "required": [],
+          "title": "tagging",
+          "type": "object"
         },
         "versioning": {
           "default": "Suspended",

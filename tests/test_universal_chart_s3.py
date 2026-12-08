@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import pytest
+
 from .universal_chart_test_utils import CHART, render_manifest, render_manifests
 
 
@@ -161,7 +163,10 @@ def test_s3_bucket_cors_is_omitted_when_empty(helm_runner) -> None:
     assert "cors" not in _bucket(helm_runner, cors={})["spec"]
 
 
-def test_s3_bucket_policy_is_rendered_as_json_string(helm_runner) -> None:
+@pytest.mark.parametrize("single_statement", [False, True])
+def test_s3_bucket_policy_is_rendered_as_json_string(
+    helm_runner, single_statement
+) -> None:
     """Serialize the configured policy as JSON."""
 
     policy = {
@@ -176,13 +181,36 @@ def test_s3_bucket_policy_is_rendered_as_json_string(helm_runner) -> None:
             }
         ],
     }
-    rendered_policy = _bucket(helm_runner, policy=policy)["spec"]["policy"]
+    grant = policy["Statement"][0]
+    if single_statement:
+        policy["Statement"] = grant
+    policy["Id"] = "custom"
+    rendered = json.loads(_bucket(helm_runner, policy=policy)["spec"]["policy"])
+    baseline = json.loads(_bucket(helm_runner)["spec"]["policy"])
 
-    assert isinstance(rendered_policy, str)
-    assert json.loads(rendered_policy) == policy
+    assert rendered["Id"] == "custom"
+    assert rendered["Statement"] == [grant, *baseline["Statement"]]
+    assert (
+        json.loads(
+            _bucket(helm_runner, policy=policy, requireHTTPS=False)["spec"][
+                "policy"
+            ]
+        )
+        == policy
+    )
 
 
-def test_s3_bucket_policy_is_omitted_when_empty(helm_runner) -> None:
-    """Omit an empty policy."""
-
-    assert "policy" not in _bucket(helm_runner, policy={})["spec"]
+def test_s3_bucket_transport_policy_uses_actual_name(helm_runner) -> None:
+    name = "different-test-bucket"
+    policy = json.loads(
+        _bucket(helm_runner, s3bucketName=name)["spec"]["policy"]
+    )
+    (deny,) = policy["Statement"]
+    assert deny == {
+        "Effect": "Deny",
+        "Principal": "*",
+        "Action": "s3:*",
+        "Resource": [f"arn:aws:s3:::{name}", f"arn:aws:s3:::{name}/*"],
+        "Condition": {"Bool": {"aws:SecureTransport": "false"}},
+    }
+    assert "policy" not in _bucket(helm_runner, requireHTTPS=False)["spec"]

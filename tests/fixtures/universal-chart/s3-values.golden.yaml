@@ -84,16 +84,28 @@ apiVersion: s3.services.k8s.aws/v1alpha1
 kind: Bucket
 metadata:
   name: test-bucket-example
+  annotations:
+    services.k8s.aws/adoption-policy: adopt-or-create
   labels:
-    helm.sh/chart: universal-chart-0.0.0-a.placeholder
-    app.kubernetes.io/name: universal-chart
     app.kubernetes.io/instance: universal-chart
     app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: preview-docs
+    helm.sh/chart: universal-chart-0.0.0-a.placeholder
 spec:
   name: test-bucket-example
   encryption:
     rules:
       - applyServerSideEncryptionByDefault:
           sseAlgorithm: AES256
+  publicAccessBlock:
+    blockPublicACLs: true
+    blockPublicPolicy: true
+    ignorePublicACLs: true
+    restrictPublicBuckets: true
+  tagging:
+    tagSet:
+    - key: source-pr
+      value: "42"
   versioning:
     status: Suspended
+  policy: "{\"Statement\":[{\"Action\":\"s3:*\",\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}},\"Effect\":\"Deny\",\"Principal\":\"*\",\"Resource\":[\"arn:aws:s3:::test-bucket-example\",\"arn:aws:s3:::test-bucket-example/*\"]}],\"Version\":\"2012-10-17\"}"

@@ -427,12 +427,17 @@ helm template my-release . \
 | replicaCount | int | `1` | set a fixed number of replicas in the deployment This value is ignored if autoscaling is enabled |
 | resources | object | `{}` | resource requests and limits. typically you can accept the values commented below, but ideally you'd run this in dev with some synthetic load and then either check on the monitoring values from Grafana or look at the Vertical Pod Autoscaler's recomendations via Goldilocks. |
 | revisionHistoryLimit | int | `3` | number of old ReplicaSets to retain for rollback |
+| s3.bucketAnnotations | object | `{}` | Annotations on the ACK Bucket, including adoption, deletion and Argo CD sync-wave settings. |
+| s3.bucketLabels | object | `{}` | Labels on the ACK Bucket. Supplied labels take precedence over chart labels. |
 | s3.cors | object | `{}` | CORS configuration. Leave empty for no CORS rules. Example:   cors:     corsRules:       - id: "my-cors-rule"         allowedOrigins:           - "*"         allowedMethods:           - GET           - PUT         allowedHeaders:           - "*"         exposeHeaders:           - "x-amz-server-side-encryption"         maxAgeSeconds: 3000 |
 | s3.enabled | bool | `false` | When true, create an S3 bucket CR via ACK. |
 | s3.encryption | object | `{"sseAlgorithm":"AES256"}` | Server-side encryption settings. `kmsMasterKeyID` is required when `sseAlgorithm` is `aws:kms` or `aws:kms:dsse`. |
 | s3.lifecycle | object | `{}` | Lifecycle configuration rules. Leave empty for no lifecycle rules. Example:   lifecycle:     rules:       - id: expire-old-objects         status: Enabled         filter:           prefix: ""           objectSizeGreaterThan: 1024           objectSizeLessThan: 10240           tags:             - key: "Environment"               value: "Production"         expiration:           days: 365       - id: transition-to-ia         status: Enabled         filter:           prefix: "logs/"         transitions:           - days: 30             storageClass: STANDARD_IA |
-| s3.policy | object | `{}` | Bucket policy as a YAML object (will be converted to JSON string). Leave empty for no bucket policy. Use AWS IAM policy format with capitalized keys. Example:   policy:     Version: "2012-10-17"     Statement:       - Sid: PublicReadGetObject         Effect: Allow         Principal: "*"         Action:           - "s3:GetObject"         Resource:           - "arn:aws:s3:::my-bucket-name/*" |
+| s3.policy | object | `{}` | Additional IAM bucket policy. Custom statements are preserved when HTTPS is required. |
+| s3.publicAccessBlock | object | `{}` | ACK public access block settings for this bucket. |
+| s3.requireHTTPS | bool | `true` | Deny unencrypted requests to the bucket and its objects. Disable only for a reviewed HTTP exception. |
 | s3.s3bucketName | string | `""` | S3 bucket name (required). Must be globally unique and follow S3 naming rules. |
+| s3.tagging | object | `{}` | AWS bucket tags in ACK tagSet format. |
 | s3.versioning | string | `"Suspended"` | Versioning status. Set to "Enabled" to enable versioning, "Suspended" to suspend it. |
 | securityContext | object | `{}` |  |
 | service | object | `{"annotations":{},"extraPorts":[],"labels":{},"port":3000,"type":"ClusterIP"}` | A "service" is basically a named port which follows a pod or pods; you should always use a service when networking in k8s. More information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/ |
