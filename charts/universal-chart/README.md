@@ -337,9 +337,9 @@ helm template my-release . \
 
 ## Requirements
 
-| Repository | Name | Version |
-|------------|------|---------|
-| https://charts.bitnami.com/bitnami | redis | 21.2.14 |
+| Repository | Name | Version | Condition |
+|------------|------|---------|-----------|
+| https://charts.bitnami.com/bitnami | redis | 21.2.14 | redis.enabled,global.redis.enabled |
 
 ## Values
 
